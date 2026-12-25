@@ -1,64 +1,44 @@
-# StudyTask
-
-A student task manager being developed for
-5COSC026W Advanced Client-Side Development.
-
 ## Current status
 
-Initial project setup only. The application currently displays the
-generated Vite starter page.
+The application now has a shared layout and client-side routing.
 
-Task management, authentication, routing and deployment are not
-implemented yet.
+Implemented routes:
+- Home: /
+- Login placeholder: /login
+- Tasks placeholder: /tasks
+- Task details preview: /tasks/:taskId
+- Not-found page for unmatched routes
 
-## Technology
+The shared layout includes navigation, active-link styling, a footer
+and a keyboard-accessible skip-to-content control.
 
-React, TypeScript, Vite and ESLint.
+Routing uses HashRouter.
 
-Testing uses Vitest, React Testing Library, jest-dom and jsdom.
-
-## Install and run
-
-```bash
-npm install
-npm run dev
-```
-
-Open the local address printed in the terminal.
-
-On Windows PowerShell, use `npm.cmd` instead of `npm` if PowerShell
-blocks the npm.ps1 launcher.
-
-## Checks
-
-```bash
-npm test
-npm run build
-npm run lint
-```
+Task data, CRUD operations, authentication and deployment are not
+implemented yet. All routes are currently public.
 
 ## Testing
 
-Vitest is configured in `vite.config.ts` to use jsdom.
+Vitest uses jsdom, with React Testing Library and jest-dom.
 
-`src/test/setup.ts` enables DOM assertions and cleans up after tests.
-`src/test/App.test.tsx` checks that the application renders content.
+The six tests in src/test/App.test.tsx cover page rendering,
+navigation, active-link state, dynamic route parameters,
+not-found recovery and the skip-to-content control.
 
-This is an initial smoke test. Feature-specific tests will be added
-alongside the application features.
+Tests use MemoryRouter to start the application at specific routes.
+Data and authentication tests will be added with those features.
 
-## Deployment
-
-Not deployed yet.
+Run tests with npm test, or npm.cmd test in Windows PowerShell.
 
 ## AI assistance and attribution
 
-The initial application was generated using Vite's React TypeScript
-template.
+Vite generated the original React TypeScript project scaffold.
 
-ChatGPT assisted with coursework planning, Windows npm troubleshooting,
-testing configuration, the initial smoke test and this README.
+ChatGPT assisted with planning, Windows npm troubleshooting,
+testing configuration and documentation.
 
-At this stage, the custom testing setup and test are AI-assisted.
-The application interface remains the generated Vite starter.
+ChatGPT drafted the initial routing, shared layout, page placeholders,
+CSS and routing tests. At this stage, these custom implementation
+files are AI-assisted.
+
 This declaration will be updated as development continues.
