@@ -1,0 +1,12 @@
+[
+  {"id":"task-001","title":"Read React notes","description":"Review components and props from the lecture.","dueDate":"2026-12-27","status":"Pending"},
+  {"id":"task-002","title":"Practise TypeScript","description":"Complete the interface and type exercises.","dueDate":"2026-12-28","status":"In progress"},
+  {"id":"task-003","title":"Review CSS layouts","description":"Practise Flexbox and responsive layouts.","dueDate":"2026-12-29","status":"Completed"},
+  {"id":"task-004","title":"Plan coursework","description":"Write a list of the required features.","dueDate":"2026-12-29","status":"Completed"},
+  {"id":"task-005","title":"Study React Router","description":"Review routes and dynamic parameters.","dueDate":"2026-12-30","status":"In progress"},
+  {"id":"task-006","title":"Revise JavaScript","description":"Practise arrays and asynchronous functions.","dueDate":"2026-12-31","status":"Pending"},
+  {"id":"task-007","title":"Check accessibility","description":"Test keyboard navigation and focus.","dueDate":"2027-01-02","status":"Pending"},
+  {"id":"task-008","title":"Organise study notes","description":"Sort lecture notes by topic.","dueDate":"2027-01-03","status":"Pending"},
+  {"id":"task-009","title":"Practise unit testing","description":"Write tests for simple React components.","dueDate":"2027-01-04","status":"Pending"},
+  {"id":"task-010","title":"Review project requirements","description":"Check the coursework submission checklist.","dueDate":"2027-01-05","status":"Pending"}
+]

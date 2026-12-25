@@ -42,3 +42,15 @@ CSS and routing tests. At this stage, these custom implementation
 files are AI-assisted.
 
 This declaration will be updated as development continues.
+
+### Task data
+
+The application loads ten sample tasks from
+public/data/tasks.json using fetch().
+
+Each task contains an ID, title, description, due date and status.
+
+The task list and task details pages display the loaded data.
+Loading, error and empty states are handled.
+
+Task data currently uses local React state.

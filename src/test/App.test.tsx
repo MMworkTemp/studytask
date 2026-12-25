@@ -1,7 +1,27 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App'
+import type { Task } from '../types/Task'
+
+const sampleTask: Task = {
+  id: 'task-042',
+  title: 'Read React notes',
+  description: 'Review components and props.',
+  dueDate: '2027-01-02',
+  status: 'Pending',
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => [sampleTask],
+  }))
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 function renderApp(path = '/') {
   return render(
@@ -32,6 +52,7 @@ test('navigates to tasks and updates the active navigation link', async () => {
   expect(
     await screen.findByRole('heading', { level: 1, name: 'My tasks' }),
   ).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: sampleTask.title })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Tasks' })).toHaveAttribute(
     'aria-current', 'page',
   )
@@ -48,10 +69,12 @@ test('opens the login route directly', async () => {
   ).toBeInTheDocument()
 })
 
-test('reads a task ID from the dynamic route', async () => {
+test('shows the task matching the dynamic route', async () => {
   renderApp('/tasks/task-042')
 
-  expect(await screen.findByText('Task ID: task-042')).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: sampleTask.title })).toBeInTheDocument()
+  expect(screen.getByText(sampleTask.description)).toBeInTheDocument()
+  expect(screen.getByText('Status: Pending')).toBeInTheDocument()
 })
 
 test('shows the not-found page and lets the user return home', async () => {
@@ -73,4 +96,48 @@ test('moves focus to the main content with the skip control', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Skip to content' }))
 
   expect(screen.getByRole('main')).toHaveFocus()
+})
+
+test('loads tasks from JSON and opens task details', async () => {
+  renderApp('/tasks')
+
+  expect(screen.getByRole('status')).toHaveTextContent('Loading tasks')
+  const taskLink = await screen.findByRole('link', { name: sampleTask.title })
+  expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}data/tasks.json`)
+  fireEvent.click(taskLink)
+
+  expect(await screen.findByRole('heading', { name: sampleTask.title })).toBeInTheDocument()
+})
+
+test('shows an error when the JSON request fails', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
+  renderApp('/tasks')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load tasks')
+})
+
+test('shows an empty message when there are no tasks', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => [],
+  }))
+  renderApp('/tasks')
+
+  expect(await screen.findByText('No tasks found.')).toBeInTheDocument()
+})
+
+test('shows a message for an unknown task ID', async () => {
+  renderApp('/tasks/missing')
+
+  expect(await screen.findByText('Task not found.')).toBeInTheDocument()
+})
+
+test('handles invalid JSON records', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => [{ id: 'bad' }],
+  }))
+  renderApp('/tasks')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load tasks')
 })
