@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App'
+import { useTaskStore } from '../store/taskStore'
 import type { Task } from '../types/Task'
 
 const sampleTask: Task = {
@@ -13,6 +14,8 @@ const sampleTask: Task = {
 }
 
 beforeEach(() => {
+  useTaskStore.setState(useTaskStore.getInitialState())
+
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
     ok: true,
     json: async () => [sampleTask],
@@ -107,6 +110,10 @@ test('loads tasks from JSON and opens task details', async () => {
   fireEvent.click(taskLink)
 
   expect(await screen.findByRole('heading', { name: sampleTask.title })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('link', { name: 'Back to tasks' }))
+
+  expect(await screen.findByRole('link', { name: sampleTask.title })).toBeInTheDocument()
+  expect(fetch).toHaveBeenCalledTimes(1)
 })
 
 test('shows an error when the JSON request fails', async () => {

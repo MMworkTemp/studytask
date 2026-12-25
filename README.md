@@ -54,3 +54,15 @@ The task list and task details pages display the loaded data.
 Loading, error and empty states are handled.
 
 Task data currently uses local React state.
+
+
+### State management
+
+Zustand is used to store task data and its loading status.
+
+The task list and task details pages share the same store.
+This avoids fetching the JSON file every time the user
+moves between pages.
+
+Refreshing the browser resets the store.
+If loading fails, the user can refresh to try again.
