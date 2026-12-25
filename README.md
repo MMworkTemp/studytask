@@ -66,3 +66,24 @@ moves between pages.
 
 Refreshing the browser resets the store.
 If loading fails, the user can refresh to try again.
+
+### Authentication
+
+StudyTask uses simulated authentication.
+
+Demo username: demo
+Demo password: study123
+
+The login form checks the entered credentials and creates
+a simulated token in the Zustand store.
+
+The task list and task details routes are protected.
+Logout removes the token and redirects to the login page.
+
+The token is stored in memory, so refreshing the browser
+logs the user out.
+
+This is not real authentication. Client-side tokens can
+be manipulated, and JavaScript injection (XSS) could
+access application state. The JSON data is publicly
+accessible and does not contain confidential information.

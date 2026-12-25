@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App'
 import { useTaskStore } from '../store/taskStore'
+import { useAuthStore } from '../store/authStore'
 import type { Task } from '../types/Task'
 
 const sampleTask: Task = {
@@ -15,6 +16,7 @@ const sampleTask: Task = {
 
 beforeEach(() => {
   useTaskStore.setState(useTaskStore.getInitialState())
+  useAuthStore.setState(useAuthStore.getInitialState())
 
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
     ok: true,
@@ -26,7 +28,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function renderApp(path = '/') {
+function renderApp(path = '/', signedIn = false) {
+  if (signedIn) useAuthStore.getState().login('demo', 'study123')
+
   return render(
     <MemoryRouter initialEntries={[path]}>
       <App />
@@ -49,7 +53,7 @@ test('renders the home page and shared navigation', async () => {
 })
 
 test('navigates to tasks and updates the active navigation link', async () => {
-  renderApp()
+  renderApp('/', true)
   fireEvent.click(await screen.findByRole('link', { name: 'Tasks' }))
 
   expect(
@@ -73,7 +77,7 @@ test('opens the login route directly', async () => {
 })
 
 test('shows the task matching the dynamic route', async () => {
-  renderApp('/tasks/task-042')
+  renderApp('/tasks/task-042', true)
 
   expect(await screen.findByRole('heading', { name: sampleTask.title })).toBeInTheDocument()
   expect(screen.getByText(sampleTask.description)).toBeInTheDocument()
@@ -102,7 +106,7 @@ test('moves focus to the main content with the skip control', async () => {
 })
 
 test('loads tasks from JSON and opens task details', async () => {
-  renderApp('/tasks')
+  renderApp('/tasks', true)
 
   expect(screen.getByRole('status')).toHaveTextContent('Loading tasks')
   const taskLink = await screen.findByRole('link', { name: sampleTask.title })
@@ -118,7 +122,7 @@ test('loads tasks from JSON and opens task details', async () => {
 
 test('shows an error when the JSON request fails', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
-  renderApp('/tasks')
+  renderApp('/tasks', true)
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not load tasks')
 })
@@ -128,13 +132,13 @@ test('shows an empty message when there are no tasks', async () => {
     ok: true,
     json: async () => [],
   }))
-  renderApp('/tasks')
+  renderApp('/tasks', true)
 
   expect(await screen.findByText('No tasks found.')).toBeInTheDocument()
 })
 
 test('shows a message for an unknown task ID', async () => {
-  renderApp('/tasks/missing')
+  renderApp('/tasks/missing', true)
 
   expect(await screen.findByText('Task not found.')).toBeInTheDocument()
 })
@@ -144,7 +148,57 @@ test('handles invalid JSON records', async () => {
     ok: true,
     json: async () => [{ id: 'bad' }],
   }))
-  renderApp('/tasks')
+  renderApp('/tasks', true)
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not load tasks')
+})
+
+
+test('redirects signed-out users away from the tasks page', async () => {
+  renderApp('/tasks')
+
+  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('protects direct task detail links', async () => {
+  renderApp('/tasks/task-042')
+
+  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('requires both login fields', async () => {
+  renderApp('/login')
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Enter a username and password.')
+  expect(useAuthStore.getState().token).toBeNull()
+})
+
+test('rejects incorrect demo credentials', async () => {
+  renderApp('/login')
+  fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'demo' } })
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect demo username or password.')
+  expect(useAuthStore.getState().token).toBeNull()
+})
+
+test('logs in with demo credentials and protects tasks again after logout', async () => {
+  renderApp('/login')
+  fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'demo' } })
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'study123' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+  expect(await screen.findByRole('link', { name: sampleTask.title })).toBeInTheDocument()
+  expect(useAuthStore.getState().token).toBe('studytask-demo-token')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
+  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
+  expect(useAuthStore.getState().token).toBeNull()
+
+  fireEvent.click(screen.getByRole('link', { name: 'Tasks' }))
+  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
 })

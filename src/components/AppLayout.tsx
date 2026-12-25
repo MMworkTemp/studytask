@@ -1,8 +1,16 @@
 import { useRef } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useAuthStore } from '../store/authStore'
 
 export default function AppLayout() {
   const mainRef = useRef<HTMLElement>(null)
+  const navigate = useNavigate()
+  const { token, logout } = useAuthStore()
+
+  function handleLogout() {
+    logout()
+    navigate('/login', { replace: true })
+  }
 
   return (
     <div className="app-shell">
@@ -19,7 +27,11 @@ export default function AppLayout() {
         <nav aria-label="Main navigation">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/tasks">Tasks</NavLink>
-          <NavLink to="/login">Login</NavLink>
+          {token ? (
+            <button type="button" onClick={handleLogout}>Logout</button>
+          ) : (
+            <NavLink to="/login">Login</NavLink>
+          )}
         </nav>
       </header>
 

@@ -28,7 +28,8 @@
   gap: 0.5rem;
 }
 
-.site-header nav a {
+.site-header nav a,
+.site-header nav button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -36,6 +37,12 @@
   border-radius: 0.5rem;
   color: #374151;
   text-decoration: none;
+}
+
+.site-header nav button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
 }
 
 .site-header nav a[aria-current='page'] {
@@ -61,6 +68,8 @@
 }
 
 .button-link {
+  border: 0;
+  cursor: pointer;
   display: inline-block;
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
@@ -101,4 +110,22 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+.login-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 400px;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid #6b7280;
+  border-radius: 0.4rem;
+}
+
+.login-form p[role='alert'] {
+  color: #b91c1c;
+  margin: 0;
 }
