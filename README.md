@@ -87,3 +87,19 @@ This is not real authentication. Client-side tokens can
 be manipulated, and JavaScript injection (XSS) could
 access application state. The JSON data is publicly
 accessible and does not contain confidential information.
+
+
+### Task creation
+
+Users can create tasks using the Add task button.
+
+The form uses controlled inputs with React useState.
+Validation checks the title, description and due date.
+
+Valid tasks are added to the Zustand store and appear
+immediately in the task list.
+
+Changes are temporary and are lost when the browser
+is refreshed.
+
+The TaskForm component will also be reused for editing.

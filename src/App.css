@@ -112,13 +112,17 @@
   }
 }
 
-.login-form {
+.login-form,
+.task-form {
   display: grid;
   gap: 0.75rem;
   max-width: 400px;
 }
 
-.login-form input {
+.login-form input,
+.task-form input,
+.task-form textarea,
+.task-form select {
   width: 100%;
   padding: 0.65rem;
   border: 1px solid #6b7280;
@@ -128,4 +132,18 @@
 .login-form p[role='alert'] {
   color: #b91c1c;
   margin: 0;
+}
+
+.task-form textarea {
+  resize: vertical;
+}
+
+.task-form .field-error {
+  color: #b91c1c;
+  margin: 0;
+}
+
+.task-form .button-link:disabled {
+  background: #6b7280;
+  cursor: not-allowed;
 }

@@ -202,3 +202,67 @@ test('logs in with demo credentials and protects tasks again after logout', asyn
   fireEvent.click(screen.getByRole('link', { name: 'Tasks' }))
   expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
 })
+
+test('creates a task and displays it in the list and details', async () => {
+  renderApp('/tasks', true)
+  fireEvent.click(await screen.findByRole('link', { name: 'Add task' }))
+
+  fireEvent.change(await screen.findByLabelText(/Task title/), { target: { value: 'Finish assignment' } })
+  fireEvent.change(screen.getByLabelText(/Description/), { target: { value: 'Complete the remaining exercises.' } })
+  fireEvent.change(screen.getByLabelText('Due date'), { target: { value: '2027-01-05' } })
+  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'In progress' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save task' }))
+
+  const newTaskLink = await screen.findByRole('link', { name: 'Finish assignment' })
+  expect(screen.getByRole('status')).toHaveTextContent('Task created successfully.')
+  fireEvent.click(newTaskLink)
+  expect(await screen.findByRole('heading', { name: 'Finish assignment' })).toBeInTheDocument()
+  expect(screen.getByText('Complete the remaining exercises.')).toBeInTheDocument()
+  expect(screen.getByText('Due date: 2027-01-05')).toBeInTheDocument()
+  expect(screen.getByText('Status: In progress')).toBeInTheDocument()
+  expect(useTaskStore.getState().tasks).toHaveLength(2)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('shows field errors and prevents invalid task creation', async () => {
+  renderApp('/tasks/new', true)
+  const title = await screen.findByLabelText(/Task title/)
+  const description = screen.getByLabelText(/Description/)
+  const date = screen.getByLabelText('Due date')
+  const save = screen.getByRole('button', { name: 'Save task' })
+
+  expect(save).toBeDisabled()
+  fireEvent.change(title, { target: { value: 'ab' } })
+  expect(screen.getByText('Enter at least 3 characters.')).toBeInTheDocument()
+  fireEvent.change(title, { target: { value: 'x'.repeat(81) } })
+  expect(screen.getByText('Use no more than 80 characters.')).toBeInTheDocument()
+  fireEvent.change(description, { target: { value: 'abc' } })
+  expect(screen.getByText('Enter at least 5 characters.')).toBeInTheDocument()
+  fireEvent.change(description, { target: { value: 'x'.repeat(301) } })
+  expect(screen.getByText('Use no more than 300 characters.')).toBeInTheDocument()
+  fireEvent.blur(date)
+  expect(screen.getByText('Choose a due date.')).toBeInTheDocument()
+  expect(save).toBeDisabled()
+  expect(useTaskStore.getState().tasks).toHaveLength(1)
+
+  fireEvent.change(title, { target: { value: 'Valid task' } })
+  fireEvent.change(description, { target: { value: 'Valid description' } })
+  fireEvent.change(date, { target: { value: '2027-01-05' } })
+  expect(save).toBeEnabled()
+})
+
+test('cancels task creation without changing the list', async () => {
+  renderApp('/tasks/new', true)
+  fireEvent.change(await screen.findByLabelText(/Task title/), { target: { value: 'Unsaved task' } })
+  fireEvent.click(screen.getByRole('link', { name: 'Cancel' }))
+
+  expect(await screen.findByRole('link', { name: sampleTask.title })).toBeInTheDocument()
+  expect(useTaskStore.getState().tasks).toHaveLength(1)
+})
+
+test('protects the create task route', async () => {
+  renderApp('/tasks/new')
+
+  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
+  expect(fetch).not.toHaveBeenCalled()
+})
