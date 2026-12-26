@@ -4,14 +4,15 @@ import { Link } from 'react-router'
 import type { Task } from '../types/Task'
 
 interface TaskFormProps {
+  initialTask?: Task
   onSave: (task: Omit<Task, 'id'>) => void
 }
 
-export default function TaskForm({ onSave }: TaskFormProps) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [dueDate, setDueDate] = useState('')
-  const [status, setStatus] = useState<Task['status']>('Pending')
+export default function TaskForm({ initialTask, onSave }: TaskFormProps) {
+  const [title, setTitle] = useState(initialTask?.title ?? '')
+  const [description, setDescription] = useState(initialTask?.description ?? '')
+  const [dueDate, setDueDate] = useState(initialTask?.dueDate ?? '')
+  const [status, setStatus] = useState<Task['status']>(initialTask?.status ?? 'Pending')
   const [touched, setTouched] = useState({ title: false, description: false, dueDate: false })
 
   const titleError = title.trim().length < 3

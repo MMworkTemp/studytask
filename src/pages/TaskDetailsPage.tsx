@@ -18,6 +18,7 @@ export default function TaskDetailsPage() {
             <p>{task.description}</p>
             <p>Due date: {task.dueDate}</p>
             <p>Status: {task.status}</p>
+            <p><Link className="button-link" to={`/tasks/${task.id}/edit`}>Edit task</Link></p>
           </>
         ) : (
           <p>Task not found.</p>

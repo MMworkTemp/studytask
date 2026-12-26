@@ -266,3 +266,54 @@ test('protects the create task route', async () => {
   expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
   expect(fetch).not.toHaveBeenCalled()
 })
+
+test('prefills the edit form and saves changes to the same task', async () => {
+  renderApp('/tasks', true)
+  fireEvent.click(await screen.findByRole('link', { name: sampleTask.title }))
+  fireEvent.click(await screen.findByRole('link', { name: 'Edit task' }))
+
+  const title = await screen.findByLabelText(/Task title/)
+  expect(title).toHaveValue(sampleTask.title)
+  expect(screen.getByLabelText(/Description/)).toHaveValue(sampleTask.description)
+  expect(screen.getByLabelText('Due date')).toHaveValue(sampleTask.dueDate)
+  expect(screen.getByLabelText('Status')).toHaveValue(sampleTask.status)
+
+  fireEvent.change(title, { target: { value: 'Read updated React notes' } })
+  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Completed' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save task' }))
+
+  const link = await screen.findByRole('link', { name: 'Read updated React notes' })
+  expect(screen.getByRole('status')).toHaveTextContent('Task updated successfully.')
+  expect(useTaskStore.getState().tasks).toEqual([
+    { ...sampleTask, title: 'Read updated React notes', status: 'Completed' },
+  ])
+  fireEvent.click(link)
+  expect(await screen.findByText('Status: Completed')).toBeInTheDocument()
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('prevents invalid edits and cancels without changing the task', async () => {
+  renderApp('/tasks/task-042/edit', true)
+  const title = await screen.findByLabelText(/Task title/)
+  fireEvent.change(title, { target: { value: 'ab' } })
+
+  expect(screen.getByText('Enter at least 3 characters.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('link', { name: 'Cancel' }))
+
+  expect(await screen.findByRole('link', { name: sampleTask.title })).toBeInTheDocument()
+  expect(useTaskStore.getState().tasks).toEqual([sampleTask])
+})
+
+test('shows a message when the task to edit does not exist', async () => {
+  renderApp('/tasks/missing/edit', true)
+  expect(await screen.findByText('Task not found.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Back to tasks' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Save task' })).not.toBeInTheDocument()
+})
+
+test('protects the edit task route', async () => {
+  renderApp('/tasks/task-042/edit')
+  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
+  expect(fetch).not.toHaveBeenCalled()
+})

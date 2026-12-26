@@ -103,3 +103,16 @@ Changes are temporary and are lost when the browser
 is refreshed.
 
 The TaskForm component will also be reused for editing.
+
+### Task editing
+
+Users can edit existing tasks from the task details page.
+
+The same TaskForm component is used for creating and
+editing tasks. Existing values are automatically filled
+into the form.
+
+The Zustand store updates the selected task using its ID.
+
+The task list displays the updated values immediately
+without refreshing the page.

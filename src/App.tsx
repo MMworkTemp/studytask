@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import TasksPage from './pages/TasksPage'
 import TaskDetailsPage from './pages/TaskDetailsPage'
 import CreateTaskPage from './pages/CreateTaskPage'
+import EditTaskPage from './pages/EditTaskPage'
 import NotFoundPage from './pages/NotFoundPage'
 import './App.css'
 
@@ -18,6 +19,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="tasks" element={<TasksPage />} />
           <Route path="tasks/new" element={<CreateTaskPage />} />
+          <Route path="tasks/:taskId/edit" element={<EditTaskPage />} />
           <Route path="tasks/:taskId" element={<TaskDetailsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
