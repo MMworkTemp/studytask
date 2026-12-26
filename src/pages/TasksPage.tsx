@@ -10,6 +10,7 @@ export default function TasksPage() {
       <h1>My tasks</h1>
       {message === 'task-created' && <p role="status">Task created successfully.</p>}
       {message === 'task-updated' && <p role="status">Task updated successfully.</p>}
+      {message === 'task-deleted' && <p role="status">Task deleted successfully.</p>}
       <p>Changes are temporary and will be lost when you refresh the page.</p>
       {!loading && !error && (
         <p><Link className="button-link" to="/tasks/new">Add task</Link></p>

@@ -25,6 +25,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -316,4 +317,48 @@ test('protects the edit task route', async () => {
   renderApp('/tasks/task-042/edit')
   expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
   expect(fetch).not.toHaveBeenCalled()
+})
+
+
+test('deletes only the confirmed task and updates the list', async () => {
+  const otherTask = { ...sampleTask, id: 'task-043', title: 'Read TypeScript notes' }
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => [sampleTask, otherTask],
+  }))
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  renderApp('/tasks/task-042', true)
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete task' }))
+
+  expect(confirm).toHaveBeenCalledWith(`Delete "${sampleTask.title}"?`)
+  expect(await screen.findByText('Task deleted successfully.')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: sampleTask.title })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: otherTask.title })).toBeInTheDocument()
+  expect(useTaskStore.getState().tasks).toEqual([otherTask])
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('keeps the task when deletion is cancelled', async () => {
+  vi.spyOn(window, 'confirm').mockReturnValue(false)
+  renderApp('/tasks/task-042', true)
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete task' }))
+
+  expect(screen.getByRole('heading', { name: sampleTask.title })).toBeInTheDocument()
+  expect(useTaskStore.getState().tasks).toEqual([sampleTask])
+})
+
+test('shows an empty list after deleting the last task', async () => {
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  renderApp('/tasks/task-042', true)
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete task' }))
+
+  expect(await screen.findByText('No tasks found.')).toBeInTheDocument()
+  expect(useTaskStore.getState().tasks).toEqual([])
+})
+
+test('rejects deletion when tasks are not loaded or the ID is missing', () => {
+  expect(() => useTaskStore.getState().deleteTask(sampleTask.id)).toThrow('Tasks are not loaded.')
+  useTaskStore.setState({ tasks: [sampleTask], status: 'success' })
+  expect(() => useTaskStore.getState().deleteTask('missing')).toThrow('Task not found.')
+  expect(useTaskStore.getState().tasks).toEqual([sampleTask])
 })

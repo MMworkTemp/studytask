@@ -116,3 +116,17 @@ The Zustand store updates the selected task using its ID.
 
 The task list displays the updated values immediately
 without refreshing the page.
+
+### Task deletion
+
+Users can delete tasks from the task details page.
+
+A confirmation dialog appears before deletion.
+
+If confirmed, the selected task is removed from
+the Zustand store using the filter method.
+
+The task list updates immediately and displays
+a success message.
+
+Cancelling the confirmation keeps the task unchanged.

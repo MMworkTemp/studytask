@@ -8,6 +8,7 @@ interface TaskStore {
   loadTasks: () => Promise<void>
   addTask: (task: Omit<Task, 'id'>) => void
   updateTask: (id: string, task: Omit<Task, 'id'>) => void
+  deleteTask: (id: string) => void
 }
 
 export const useTaskStore = create<TaskStore>((set, get) => ({
@@ -28,6 +29,15 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     }
 
     set({ tasks: get().tasks.map((item) => item.id === id ? { ...task, id } : item) })
+  },
+
+  deleteTask: (id) => {
+    if (get().status !== 'success') throw new Error('Tasks are not loaded.')
+    if (!get().tasks.some((item) => item.id === id)) {
+      throw new Error('Task not found.')
+    }
+
+    set({ tasks: get().tasks.filter((item) => item.id !== id) })
   },
 
   loadTasks: async () => {
