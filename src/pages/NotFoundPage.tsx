@@ -1,11 +1,11 @@
-import { Link } from 'react-router'
+import ActionLink from '../components/ActionLink'
+import PagePanel from '../components/PagePanel'
 
 export default function NotFoundPage() {
   return (
-    <section className="panel">
-      <h1>Page not found</h1>
+    <PagePanel title="Page not found">
       <p>The page you requested does not exist.</p>
-      <Link className="button-link" to="/">Go home</Link>
-    </section>
+      <ActionLink to="/">Go home</ActionLink>
+    </PagePanel>
   )
 }

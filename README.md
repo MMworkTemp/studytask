@@ -130,3 +130,25 @@ The task list updates immediately and displays
 a success message.
 
 Cancelling the confirmation keeps the task unchanged.
+
+### Reusable components
+
+StudyTask uses reusable components to reduce repeated code.
+
+PagePanel provides a consistent page layout.
+ActionLink provides consistent navigation buttons.
+FeedbackMessage displays success and error messages.
+TaskLoadState handles loading and error states.
+TaskInfo displays the task status and due date.
+TaskForm is shared between task creation and editing.
+
+### Responsive design and accessibility
+
+The application uses CSS Grid, Flexbox and media queries.
+
+The task list displays two columns on larger screens
+and one column on mobile screens.
+
+Accessibility features include semantic HTML, form labels,
+keyboard focus indicators, skip-to-content navigation
+and accessible error messages.

@@ -1,5 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import ActionLink from '../components/ActionLink'
+import FeedbackMessage from '../components/FeedbackMessage'
+import PagePanel from '../components/PagePanel'
+import TaskInfo from '../components/TaskInfo'
+import TaskLoadState from '../components/TaskLoadState'
 import useTasks from '../hooks/useTasks'
 import { useTaskStore } from '../store/taskStore'
 
@@ -24,30 +29,27 @@ export default function TaskDetailsPage() {
   }
 
   return (
-    <section className="panel">
-      <h1>Task details</h1>
-      {loading && <p role="status">Loading tasks...</p>}
-      {error && <p role="alert">{error}</p>}
+    <PagePanel title="Task details">
+      <TaskLoadState loading={loading} error={error} />
       {!loading && !error && (
         task ? (
           <>
             <h2>{task.title}</h2>
             <p>{task.description}</p>
-            <p>Due date: {task.dueDate}</p>
-            <p>Status: {task.status}</p>
-            <p className="task-actions">
-              <Link className="button-link" to={`/tasks/${task.id}/edit`}>Edit task</Link>
+            <TaskInfo task={task} />
+            <div className="task-actions">
+              <ActionLink to={`/tasks/${task.id}/edit`}>Edit task</ActionLink>
               <button className="button-link delete-button" type="button" onClick={handleDelete}>
                 Delete task
               </button>
-            </p>
-            {deleteError && <p role="alert">{deleteError}</p>}
+            </div>
+            {deleteError && <FeedbackMessage type="alert">{deleteError}</FeedbackMessage>}
           </>
         ) : (
           <p>Task not found.</p>
         )
       )}
       <Link to="/tasks">Back to tasks</Link>
-    </section>
+    </PagePanel>
   )
 }

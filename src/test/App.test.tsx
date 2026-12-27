@@ -362,3 +362,19 @@ test('rejects deletion when tasks are not loaded or the ID is missing', () => {
   expect(() => useTaskStore.getState().deleteTask('missing')).toThrow('Task not found.')
   expect(useTaskStore.getState().tasks).toEqual([sampleTask])
 })
+
+test('shows the due date and text status on the task list', async () => {
+  renderApp('/tasks', true)
+  expect(await screen.findByRole('link', { name: sampleTask.title })).toBeInTheDocument()
+  expect(screen.getByText(`Due date: ${sampleTask.dueDate}`)).toBeInTheDocument()
+  expect(screen.getByText(`Status: ${sampleTask.status}`)).toBeInTheDocument()
+})
+
+test('associates login errors with the form inputs', async () => {
+  renderApp('/login')
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Enter a username and password.')
+  expect(screen.getByLabelText('Username')).toHaveAccessibleDescription('Enter a username and password.')
+  expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Enter a username and password.')
+  expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', 'true')
+})

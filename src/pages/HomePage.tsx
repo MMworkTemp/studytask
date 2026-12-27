@@ -1,11 +1,11 @@
-import { Link } from 'react-router'
+import ActionLink from '../components/ActionLink'
+import PagePanel from '../components/PagePanel'
 
 export default function HomePage() {
   return (
-    <section className="panel">
-      <h1>StudyTask</h1>
+    <PagePanel title="StudyTask">
       <p>A simple place to organise your study tasks.</p>
-      <Link className="button-link" to="/tasks">View tasks</Link>
-    </section>
+      <ActionLink to="/tasks">View tasks</ActionLink>
+    </PagePanel>
   )
 }

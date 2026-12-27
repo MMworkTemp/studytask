@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import FeedbackMessage from '../components/FeedbackMessage'
+import PagePanel from '../components/PagePanel'
 import TaskForm from '../components/TaskForm'
+import TaskLoadState from '../components/TaskLoadState'
+import type { Task } from '../types/Task'
 import useTasks from '../hooks/useTasks'
 import { useTaskStore } from '../store/taskStore'
-import type { Task } from '../types/Task'
 
 export default function CreateTaskPage() {
   const { loading, error } = useTasks()
@@ -21,13 +24,11 @@ export default function CreateTaskPage() {
   }
 
   return (
-    <section className="panel">
-      <h1>Create task</h1>
-      {loading && <p role="status">Loading tasks...</p>}
-      {error && <p role="alert">{error}</p>}
+    <PagePanel title="Create task">
+      <TaskLoadState loading={loading} error={error} />
       {(loading || error) && <Link to="/tasks">Back to tasks</Link>}
       {!loading && !error && <TaskForm onSave={handleSave} />}
-      {saveError && <p role="alert">{saveError}</p>}
-    </section>
+      {saveError && <FeedbackMessage type="alert">{saveError}</FeedbackMessage>}
+    </PagePanel>
   )
 }
