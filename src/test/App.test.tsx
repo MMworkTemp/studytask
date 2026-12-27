@@ -378,3 +378,57 @@ test('associates login errors with the form inputs', async () => {
   expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Enter a username and password.')
   expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', 'true')
 })
+
+test('shows an error when the network request is rejected', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')))
+  renderApp('/tasks', true)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load tasks')
+  expect(screen.queryByRole('link', { name: 'Add task' })).not.toBeInTheDocument()
+  expect(useTaskStore.getState().status).toBe('error')
+})
+
+test('keeps entered values when task creation fails', async () => {
+  useTaskStore.setState({
+    addTask: () => { throw new Error('Save failed') },
+  })
+  renderApp('/tasks/new', true)
+
+  const title = await screen.findByLabelText(/Task title/)
+  fireEvent.change(title, { target: { value: 'Finish assignment' } })
+  fireEvent.change(screen.getByLabelText(/Description/), { target: { value: 'Complete the exercises.' } })
+  fireEvent.change(screen.getByLabelText('Due date'), { target: { value: '2027-01-05' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save task' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not save the task. Please try again.')
+  expect(title).toHaveValue('Finish assignment')
+  expect(useTaskStore.getState().tasks).toEqual([sampleTask])
+})
+
+test('keeps entered changes when task editing fails', async () => {
+  useTaskStore.setState({
+    updateTask: () => { throw new Error('Update failed') },
+  })
+  renderApp('/tasks/task-042/edit', true)
+
+  const title = await screen.findByLabelText(/Task title/)
+  fireEvent.change(title, { target: { value: 'Updated task title' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save task' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not update the task. Please try again.')
+  expect(title).toHaveValue('Updated task title')
+  expect(useTaskStore.getState().tasks).toEqual([sampleTask])
+})
+
+test('keeps the task and shows an error when deletion fails', async () => {
+  useTaskStore.setState({
+    deleteTask: () => { throw new Error('Delete failed') },
+  })
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  renderApp('/tasks/task-042', true)
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete task' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not delete the task. Please try again.')
+  expect(screen.getByRole('heading', { name: sampleTask.title })).toBeInTheDocument()
+  expect(useTaskStore.getState().tasks).toEqual([sampleTask])
+})

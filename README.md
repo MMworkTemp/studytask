@@ -152,3 +152,17 @@ and one column on mobile screens.
 Accessibility features include semantic HTML, form labels,
 keyboard focus indicators, skip-to-content navigation
 and accessible error messages.
+
+
+## Testing
+
+StudyTask uses Vitest and React Testing Library.
+
+The application includes 34 tests covering routing,
+authentication, JSON data retrieval, CRUD operations,
+form validation, accessibility and error handling.
+
+Mock requests are used to test successful and failed
+data operations.
+
+Run the tests using npm test.
