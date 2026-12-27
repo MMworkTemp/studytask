@@ -166,3 +166,19 @@ Mock requests are used to test successful and failed
 data operations.
 
 Run the tests using npm test.
+
+## Deployment
+
+StudyTask uses GitHub Pages for static hosting.
+
+Expected live URL:
+https://mmworktemp.github.io/studytask/
+
+GitHub Actions automatically tests, builds and deploys
+the application when changes are pushed to main.
+
+Vite uses /studytask/ as its base path.
+HashRouter handles client-side navigation.
+
+The deployment workflow is adapted from:
+https://vite.dev/guide/static-deploy#github-pages
